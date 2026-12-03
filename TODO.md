@@ -16,6 +16,8 @@ Each item is an independent change. Complete its stated check before starting th
   - Done when: mocked-sender tests pass for letters, shifted punctuation, modifiers, mouse button state, and consumer usages.
 - [x] Build Windows companion input adapter. Translate the shared keyboard, mouse, and consumer events into injectable OS calls.
   - Done when: adapter tests with a mock OS assert key down/up, mouse movement/buttons, and media usage mapping.
+- [x] Connect the Windows receiver to the bridge. Join a phone's HID session, deliver received events to the input adapter, and release held inputs on shutdown.
+  - Done when: mocked WebSocket and OS tests assert join, event delivery, invalid-session rejection, and release-on-close.
 - [ ] Package the Windows companion. Add launch, pairing/trust, and installer configuration.
   - Done when: packaging configuration validation passes and a Windows smoke test launches the tray app and connects to a local bridge.
 - [x] Build Ubuntu companion input adapter. Reuse the protocol and isolate Linux input calls behind an injectable adapter.

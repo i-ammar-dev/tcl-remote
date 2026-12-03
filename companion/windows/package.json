@@ -1,0 +1,9 @@
+{
+  "name": "tcl-remote-windows-companion",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Wi-Fi HID receiver for TCL Remote",
+  "main": "receiver.js",
+  "scripts": { "start": "node receiver.js" },
+  "dependencies": { "robotjs": "^0.9.1", "ws": "^8.23.1" }
+}

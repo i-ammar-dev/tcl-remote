@@ -11,6 +11,7 @@ const { WebSocketServer } = require('ws');
 const { AndroidRemote, RemoteKeyCode, RemoteDirection } = require('androidtv-remote');
 const { Bonjour } = require('bonjour-service');
 const { HidRelay } = require('../wifi-hid/relay');
+const { MirrorRelay } = require('../mirror/relay');
 
 const PORT = Number(process.env.PORT || 8787);
 const USE_HTTPS = process.env.HTTPS === '1'; // needed for browser mic on a LAN address
@@ -114,6 +115,7 @@ function tlsOptions() {
 const server = USE_HTTPS ? https.createServer(tlsOptions(), app) : http.createServer(app);
 const wss = new WebSocketServer({ server, path: '/ws' });
 const hidRelay = new HidRelay();
+const mirrorRelay = new MirrorRelay();
 wss.on('connection', (ws) => {
   const s = new Session(ws);
   ws.on('message', async (raw) => {
@@ -133,9 +135,17 @@ wss.on('connection', (ws) => {
         try { hidRelay.route(ws, Buffer.from(JSON.stringify(m.event))); }
         catch (e) { ws.send(JSON.stringify({ type: 'error', message: e.message })); }
         return;
+      case 'mirror:join':
+        try { mirrorRelay.join(ws, m.sessionId, m.peerId, m.role); ws.send(JSON.stringify({ type: 'mirror:joined', peerId: m.peerId })); }
+        catch (e) { ws.send(JSON.stringify({ type: 'error', message: e.message })); }
+        return;
+      case 'mirror:signal':
+        try { mirrorRelay.route(ws, m.targetPeerId, m.signal); }
+        catch (e) { ws.send(JSON.stringify({ type: 'error', message: e.message })); }
+        return;
     }
   });
-  ws.on('close', () => { s.close(); hidRelay.leave(ws); });
+  ws.on('close', () => { s.close(); hidRelay.leave(ws); mirrorRelay.leave(ws); });
 });
 
 server.listen(PORT, '0.0.0.0', () => {

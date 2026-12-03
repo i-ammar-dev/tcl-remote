@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TV Remote · Mirror receiver</title>
+<style>
+body{margin:0;background:#10141b;color:#eef2f8;font:16px system-ui,sans-serif;display:grid;min-height:100vh;place-items:center}.wrap{width:min(92vw,900px)}h1{font-size:1.3rem}input,button{font:inherit;padding:.7rem;border-radius:.6rem;border:1px solid #394352;background:#19212d;color:inherit}button{cursor:pointer;background:#8de0c0;color:#09251a;font-weight:700}.row{display:flex;gap:.5rem;flex-wrap:wrap}.row input{flex:1;min-width:12rem}video{width:100%;min-height:12rem;background:#050607;border-radius:1rem;margin-top:1rem}.hint{color:#aab5c4}#status{min-height:1.5rem}
+</style>
+</head>
+<body><main class="wrap">
+<h1>Screen mirror receiver</h1>
+<p class="hint">Open this page on the receiving browser, enter the shared session id, then give the sender the receiver id shown below.</p>
+<form id="join" class="row"><input id="session" required minlength="8" maxlength="64" placeholder="Shared session id"><button>Join receiver</button></form>
+<p id="status">Not connected</p><p>Receiver id: <code id="peer">—</code></p>
+<video id="video" autoplay playsinline controls></video>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id); let ws, pc, senderId = null, queued = [];
+  const say = (s) => { $('status').textContent = s; };
+  const randomId = () => 'recv_' + crypto.randomUUID().replaceAll('-', '').slice(0, 16);
+  function signal(signal) { if (ws && senderId) ws.send(JSON.stringify({ type:'mirror:signal', targetPeerId:senderId, signal })); }
+  $('join').addEventListener('submit', (e) => {
+    e.preventDefault(); const sessionId = $('session').value.trim(); const peerId = randomId(); $('peer').textContent = peerId; say('Connecting to bridge…');
+    ws = new WebSocket(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/ws`);
+    ws.onopen = () => ws.send(JSON.stringify({ type:'mirror:join', sessionId, peerId, role:'receiver' }));
+    ws.onmessage = async (event) => {
+      let m; try { m=JSON.parse(event.data); } catch { return; }
+      if (m.type === 'error') { say(m.message); return; }
+      if (m.type === 'mirror:signal') {
+        senderId=m.from;
+        try {
+          if (!pc) {
+            pc = new RTCPeerConnection();
+            pc.ontrack = (ev) => { $('video').srcObject = ev.streams[0]; say('Receiving mirror video'); };
+            pc.onicecandidate = (ev) => { if (ev.candidate) signal({ type:'candidate', candidate:ev.candidate.toJSON() }); };
+          }
+          const s = m.signal;
+          if (s.type === 'offer') {
+            await pc.setRemoteDescription(s.sdp);
+            for (const c of queued) await pc.addIceCandidate(c); queued=[];
+            await pc.setLocalDescription(await pc.createAnswer());
+            signal({ type:'answer', sdp:pc.localDescription.toJSON() }); say('Waiting for video…');
+          } else if (s.type === 'candidate' && s.candidate) {
+            if (pc.remoteDescription) await pc.addIceCandidate(s.candidate); else queued.push(s.candidate);
+          } else if (s.type === 'close') { pc.close(); pc=null; $('video').srcObject=null; say('Sender stopped mirroring'); }
+        } catch (err) { say('WebRTC error: '+err.message); }
+      }
+    };
+    ws.onclose = () => say('Bridge disconnected'); ws.onerror = () => say('Could not connect to bridge');
+  });
+})();
+</script>
+</main></body></html>

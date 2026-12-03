@@ -31,7 +31,7 @@ Each item is an independent change. Complete its stated check before starting th
 
 ## Screen mirroring
 
-- [ ] Define mirror signaling messages over the bridge WebSocket. Specify offer, answer, ICE candidate, session id, and close messages.
+- [x] Define mirror signaling messages over the bridge WebSocket. Specify offer, answer, ICE candidate, session id, and close messages.
   - Done when: protocol tests round-trip all message types and reject invalid session/message fields.
 - [ ] Add bridge signaling relay. Forward signaling only between peers in the same session and serve `/mirror-receiver.html`.
   - Done when: mock-socket tests verify peer isolation and static route tests return the receiver page.

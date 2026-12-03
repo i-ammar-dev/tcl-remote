@@ -1,0 +1,40 @@
+# TV Remote
+
+Web remote for any Android TV / Google TV with voice control. See PLAN.md for design.
+
+## Run
+    npm install
+    npm start                # http://<your-ip>:8787
+    npm run start:https      # needed for the browser mic on a LAN address (accept the self-signed cert warning)
+Open the printed address on your phone (same Wi-Fi), tap **Scan network** or enter the TV IP, tap Connect.
+First time: a 6-character code appears on the TV. Enter it in the app. After that it reconnects automatically.
+Try it without a TV: **Try demo mode**.
+
+## Voice commands
+volume up/down (5), mute, channel 7, next/previous channel, up/down/left/right (3), ok, home, back, menu,
+settings, info, guide, input, hdmi 2, play, pause, stop, rewind, fast forward, next, previous,
+open Netflix/YouTube/Prime/Disney, search <x> on YouTube/Netflix/Prime/Disney (default YouTube), power off.
+Voice language: Settings.  Run `npm test` for the parser tests.
+
+## Wrap for Android (Capacitor)
+    npm i @capacitor/core @capacitor/cli @capacitor/android @capacitor-community/speech-recognition
+    (capacitor.config.json is included; no cap init needed)
+    npx cap add android && npx cap sync && npx cap open android
+See ANDROID_APK_GUIDE.md for the full steps (includes the native TV plugin).
+
+## Standalone app (no bridge, no laptop)
+`android-plugin/` is a native Capacitor plugin that speaks the Android TV Remote protocol directly.
+Follow ANDROID_APK_GUIDE.md. Inside the APK the app uses the plugin automatically; in a browser it uses the bridge.
+Plugin tests (JDK only): `sh android-plugin/run-tests.sh`
+
+## Notes
+- TV and bridge must be on the same network. Pairing data is saved in `data/certs.json` (keep it private).
+- No authentication on the bridge: use only on a trusted home network.
+- Tested here: parser, UI, demo mode. Real TV pairing could not be tested without a TV: report any issue.
+
+## Keyboard & Mouse over Bluetooth (Android app only)
+`android-plugin/.../BtHidPlugin.java` makes the phone a Bluetooth keyboard, mouse and media remote for Windows, Linux,
+Android tablets and Android TV. Report formats are in `android-plugin/src/core/HidReports.java` and tested with `sh android-plugin/run-tests.sh`.
+
+## AI assistant
+`public/assistant.js`: Gemini turns free speech/typing into validated actions; YouTube Data API picks the Nth real result (skips Shorts, sponsored, upcoming). Keys are entered in Settings > AI. Tests: `npm test`.

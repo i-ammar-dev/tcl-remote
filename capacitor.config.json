@@ -1,0 +1,6 @@
+{
+  "appId": "com.example.tclremote",
+  "appName": "TV Remote",
+  "webDir": "public",
+  "plugins": { "CapacitorHttp": { "enabled": true } }
+}

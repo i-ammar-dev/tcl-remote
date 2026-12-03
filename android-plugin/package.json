@@ -1,0 +1,9 @@
+{
+  "name": "capacitor-tv-remote",
+  "version": "1.0.0",
+  "description": "Direct Android TV Remote v2 client (pairing + control + discovery) for Capacitor",
+  "files": ["android/src/main/", "android/build.gradle", "src/core/"],
+  "capacitor": { "android": { "src": "android" } },
+  "peerDependencies": { "@capacitor/core": ">=6.0.0" },
+  "license": "MIT"
+}

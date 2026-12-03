@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b0e13">
+<title>TV Remote</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <span class="logo"><i data-i="tv"></i></span>
+      <div class="brand-text"><b>TV Remote</b><span class="status"><span id="dot" class="dot"></span><span id="statusText">Not connected</span></span></div>
+    </div>
+    <button id="menuBtn" class="icon-btn" aria-label="Settings"><i data-i="sliders"></i></button>
+  </header>
+
+  <nav class="tabs" aria-label="Mode">
+    <button class="tab on" data-tab="tv"><i data-i="tv"></i><span>TV Remote</span></button>
+    <button class="tab" data-tab="km"><i data-i="keyboard"></i><span>Keyboard &amp; Mouse</span></button>
+  </nav>
+
+  <!-- ===== TV: connect ===== -->
+  <section id="connectView" class="card">
+    <h2>Connect to your TV</h2>
+    <p class="hint">Works with any Android TV or Google TV on the same Wi-Fi.</p>
+    <label class="bridge-only">Bridge server <small>(the computer/phone running the bridge)</small></label>
+    <input id="bridgeUrl" class="bridge-only" placeholder="192.168.1.20:8787" inputmode="url" autocapitalize="off">
+    <label>TV IP address</label>
+    <input id="tvIp" placeholder="192.168.1.100" inputmode="decimal" autocapitalize="off">
+    <button id="connectBtn" class="primary">Connect</button>
+    <button id="scanBtn"><i data-i="search"></i>Scan network</button>
+    <div id="scanList" class="list"></div>
+    <button id="demoBtn" class="link">Try demo mode</button>
+    <div id="codeBox" class="codebox hidden">
+      <p>Enter the 6-character code shown on your TV</p>
+      <input id="codeInput" maxlength="6" autocapitalize="characters" placeholder="A1B2C3">
+      <button id="codeBtn" class="primary">Pair</button>
+    </div>
+  </section>
+
+  <!-- ===== TV: remote ===== -->
+  <main id="remoteView" class="hidden">
+    <div class="top-actions">
+      <button class="act danger" data-key="POWER" aria-label="Power"><i data-i="power"></i></button>
+      <button class="act" data-key="TV_INPUT"><i data-i="input"></i><span>Input</span></button>
+      <button class="act" data-key="INFO"><i data-i="info"></i><span>Info</span></button>
+      <button class="act" data-key="SETTINGS"><i data-i="gear"></i><span>Settings</span></button>
+    </div>
+
+    <div class="apps" id="apps"></div>
+
+    <div class="pad-wrap">
+      <div id="dpad" class="dpad">
+        <button class="d up" data-key="DPAD_UP" data-repeat aria-label="Up"><i data-i="up"></i></button>
+        <button class="d left" data-key="DPAD_LEFT" data-repeat aria-label="Left"><i data-i="left"></i></button>
+        <button class="d ok" data-key="DPAD_CENTER" aria-label="OK">OK</button>
+        <button class="d right" data-key="DPAD_RIGHT" data-repeat aria-label="Right"><i data-i="right"></i></button>
+        <button class="d down" data-key="DPAD_DOWN" data-repeat aria-label="Down"><i data-i="down"></i></button>
+      </div>
+      <div id="touchpad" class="touchpad hidden"><span>Swipe to move · tap = OK</span></div>
+      <button id="padToggle" class="link">Switch to touchpad</button>
+    </div>
+
+    <div class="nav3">
+      <button data-key="BACK"><i data-i="back"></i><span>Back</span></button>
+      <button data-key="HOME"><i data-i="home"></i><span>Home</span></button>
+      <button data-key="MENU"><i data-i="menu"></i><span>Menu</span></button>
+    </div>
+
+    <div class="vc">
+      <div class="rocker">
+        <button data-key="VOLUME_UP" data-repeat aria-label="Volume up"><i data-i="plus"></i></button>
+        <span>VOL</span>
+        <button data-key="VOLUME_DOWN" data-repeat aria-label="Volume down"><i data-i="minus"></i></button>
+      </div>
+      <div class="mid">
+        <button class="round" data-key="VOLUME_MUTE" aria-label="Mute"><i data-i="mute"></i></button>
+        <button id="micBtn" class="round mic" aria-label="Voice control"><i data-i="mic"></i></button>
+      </div>
+      <div class="rocker">
+        <button data-key="CHANNEL_UP" aria-label="Channel up"><i data-i="plus"></i></button>
+        <span>CH</span>
+        <button data-key="CHANNEL_DOWN" aria-label="Channel down"><i data-i="minus"></i></button>
+      </div>
+    </div>
+    <form id="cmdForm" class="cmd" autocomplete="off">
+      <input id="cmdInput" type="text" placeholder="Type or say: play 3rd result of lofi" enterkeyhint="send" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Type a command">
+      <button id="cmdGo" aria-label="Send command"><i data-i="enter"></i></button>
+    </form>
+    <div class="foot"><div id="voiceText" class="vtext">Tap the mic and speak</div>
+    <button id="moreBtn" class="more" aria-expanded="false"><span>Media &amp; numbers</span><i data-i="up"></i></button></div>
+  </main>
+
+  <!-- ===== Keyboard & Mouse (Bluetooth) ===== -->
+  <section id="kmView" class="hidden">
+    <div id="kmUnsupported" class="card hidden">
+      <h2>Available in the Android app</h2>
+      <p class="hint">Keyboard and mouse use your phone's Bluetooth, so this mode only works in the installed Android app, not in a web browser.</p>
+    </div>
+
+    <div id="kmConnect" class="card">
+      <div class="between"><h2>Bluetooth device</h2><span id="btPill" class="pill">Not connected</span></div>
+      <p class="hint" id="btHint">Use this phone as a wireless keyboard and mouse for a Windows or Linux laptop, an Android tablet or an Android TV.</p>
+      <ol class="steps">
+        <li>On the other device, open Bluetooth settings and pair with this phone.</li>
+        <li>Come back here, tap <b>Refresh</b>, then tap the device.</li>
+      </ol>
+      <div id="btList" class="list"></div>
+      <div class="row2">
+        <button id="btRefresh"><i data-i="refresh"></i><span>Refresh</span></button>
+        <button id="btDisconnect"><i data-i="close"></i><span>Disconnect</span></button>
+      </div>
+    </div>
+
+    <div id="kmControls" class="hidden">
+      <div id="trackpad" class="trackpad"><span>Touchpad</span><small>1 finger: move · tap: click · 2 fingers: scroll / right-click</small></div>
+      <div class="clicks">
+        <button id="clickL" aria-label="Left click">Left click</button>
+        <button id="clickR" aria-label="Right click">Right click</button>
+      </div>
+      <div class="chips" id="mods">
+        <button class="chip" data-mod="CTRL">Ctrl</button>
+        <button class="chip" data-mod="ALT">Alt</button>
+        <button class="chip" data-mod="SHIFT">Shift</button>
+        <button class="chip" data-mod="META">Win / Cmd</button>
+      </div>
+      <div class="seg seg4" data-for="kmPanes"><button class="on" data-p="type">Type</button><button data-p="keys">Keys</button><button data-p="short">Shortcuts</button><button data-p="media">Media</button></div>
+      <div id="kmPanes" class="panes km-panes">
+        <div class="pane" data-p="type">
+          <div class="typebox">
+            <i data-i="keyboard"></i>
+            <input id="kmInput" type="text" placeholder="Tap here and type…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="send">
+            <button id="kmClear" aria-label="Clear box"><i data-i="close"></i></button>
+          </div>
+          <button data-km="ENTER" class="enterbtn"><i data-i="enter"></i><span>Enter</span></button>
+        </div>
+        <div class="pane hidden" data-p="keys">
+          <div class="keys keys6">
+            <button data-km="ESC">Esc</button><button data-km="TAB">Tab</button><button data-km="DELETE">Del</button><button data-km="BACKSPACE" aria-label="Backspace"><i data-i="backspace"></i></button><button data-km="HOME">Home</button><button data-km="END">End</button>
+            <button data-km="PAGEUP">PgUp</button><button data-km="PAGEDOWN">PgDn</button><button data-km="LEFT" aria-label="Left"><i data-i="left"></i></button><button data-km="UP" aria-label="Up"><i data-i="up"></i></button><button data-km="DOWN" aria-label="Down"><i data-i="down"></i></button><button data-km="RIGHT" aria-label="Right"><i data-i="right"></i></button>
+            <button data-km="ENTER" class="wide"><i data-i="enter"></i><span>Enter</span></button>
+          </div>
+        </div>
+        <div class="pane hidden" data-p="short">
+          <div class="keys keys4">
+            <button data-km="C" data-mods="CTRL">Copy</button><button data-km="V" data-mods="CTRL">Paste</button>
+            <button data-km="X" data-mods="CTRL">Cut</button><button data-km="A" data-mods="CTRL">Select all</button>
+            <button data-km="Z" data-mods="CTRL">Undo</button><button data-km="TAB" data-mods="ALT">Alt+Tab</button>
+            <button data-km="D" data-mods="META">Desktop</button><button data-km="F5">Refresh</button>
+          </div>
+        </div>
+        <div class="pane hidden" data-p="media">
+          <div class="keys keys4">
+            <button data-kmc="VOLUME_DOWN"><i data-i="minus"></i><span>Vol</span></button><button data-kmc="VOLUME_UP"><i data-i="plus"></i><span>Vol</span></button>
+            <button data-kmc="MUTE"><i data-i="mute"></i></button><button data-kmc="PLAY_PAUSE"><i data-i="play" class="f"></i></button>
+            <button data-kmc="PREVIOUS"><i data-i="prev" class="f"></i></button><button data-kmc="NEXT"><i data-i="next" class="f"></i></button>
+            <button data-kmc="HOME"><i data-i="home"></i></button><button data-kmc="BACK"><i data-i="back"></i></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===== TV: media / numbers sheet ===== -->
+  <div id="morePanel" class="sheet hidden">
+    <div class="sheet-body">
+      <div class="seg" data-for="moreSheet"><button class="on" data-p="media">Media</button><button data-p="nums">Numbers</button></div>
+      <div id="moreSheet" class="panes">
+        <div class="pane" data-p="media">
+          <div class="media">
+            <button data-key="MEDIA_PREVIOUS" aria-label="Previous"><i data-i="prev" class="f"></i></button>
+            <button data-key="MEDIA_REWIND" aria-label="Rewind"><i data-i="rew" class="f"></i></button>
+            <button data-key="MEDIA_PLAY_PAUSE" aria-label="Play or pause"><i data-i="play" class="f"></i></button>
+            <button data-key="MEDIA_FAST_FORWARD" aria-label="Fast forward"><i data-i="ff" class="f"></i></button>
+            <button data-key="MEDIA_NEXT" aria-label="Next"><i data-i="next" class="f"></i></button>
+          </div>
+          <div class="row2">
+            <button data-key="MEDIA_STOP"><i data-i="stop" class="f"></i><span>Stop</span></button>
+            <button data-key="GUIDE"><i data-i="grid"></i><span>Guide</span></button>
+          </div>
+        </div>
+        <div class="pane hidden" data-p="nums">
+          <div class="numpad">
+            <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button>
+            <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button>
+            <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button>
+            <button data-key="DEL" aria-label="Delete"><i data-i="backspace"></i></button><button data-key="0">0</button><button data-key="ENTER" aria-label="Enter"><i data-i="enter"></i></button>
+          </div>
+        </div>
+      </div>
+      <button id="moreClose" class="primary">Close</button>
+    </div>
+  </div>
+
+  <!-- ===== Settings sheet ===== -->
+  <div id="sheet" class="sheet hidden">
+    <div class="sheet-body">
+      <div class="between"><h3>Settings</h3><button id="closeX" class="icon-btn" aria-label="Close"><i data-i="close"></i></button></div>
+      <div class="seg seg3" data-for="setPanes"><button class="on" data-p="gen">General</button><button data-p="apps">Apps</button><button data-p="ai">AI</button></div>
+      <div id="setPanes" class="panes set-panes">
+        <div class="pane" data-p="gen">
+          <label class="check"><input type="checkbox" id="optHaptic" checked> Haptic feedback</label>
+          <label class="check"><input type="checkbox" id="optSpeak"> Speak confirmations</label>
+          <label>Voice language</label>
+          <select id="optLang"><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="en-IN">English (India)</option><option value="ur-PK">Urdu</option><option value="hi-IN">Hindi</option></select>
+          <label>Appearance</label>
+          <select id="optMode"><option value="system">Match phone</option><option value="light">Light</option><option value="dark">Dark</option></select>
+          <label>Theme color</label>
+          <select id="optTheme"><option value="blue">Blue</option><option value="red">Red</option><option value="green">Green</option><option value="purple">Purple</option><option value="orange">Orange</option></select>
+          <label>HDMI inputs <small>(TV)</small></label>
+          <div class="hdmi">
+            <button data-key="TV_INPUT_HDMI_1">HDMI 1</button>
+            <button data-key="TV_INPUT_HDMI_2">HDMI 2</button>
+            <button data-key="TV_INPUT_HDMI_3">HDMI 3</button>
+          </div>
+          <label>Saved TVs</label>
+          <div id="saved" class="list"></div>
+          <button id="disconnectBtn">Disconnect TV</button>
+        </div>
+        <div class="pane hidden" data-p="apps">
+          <label>App buttons <small>(pick an app, or edit label and link)</small></label>
+          <div id="appEdit" class="list"></div>
+          <button id="appReset">Reset app buttons</button>
+        </div>
+        <div class="pane hidden" data-p="ai">
+          <label class="check"><input type="checkbox" id="optAI" checked> Use Gemini AI for commands</label>
+          <label>Gemini API key <small>(saved only on this phone)</small></label>
+          <input id="keyGemini" type="password" placeholder="Gemini API key" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <label>Gemini model <small>(leave as is unless it stops working)</small></label>
+          <input id="optModel" type="text" placeholder="gemini-flash-latest" autocapitalize="off" spellcheck="false">
+          <label>YouTube Data API key <small>(for "play the 3rd result")</small></label>
+          <input id="keyYoutube" type="password" placeholder="YouTube Data API key" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <label>Treat videos this short as Shorts <small>(seconds)</small></label>
+          <input id="optShort" type="number" inputmode="numeric" min="0" max="300" placeholder="60">
+          <button id="keyToggle" class="link">Show keys</button>
+          <details><summary>Voice commands</summary>
+            <p>"volume up (5)", "mute", "channel 7", "next channel", "home", "back", "up/down/left/right (3)", "ok", "play", "pause", "open YouTube / Netflix", "search X on YouTube", "play the 3rd result of X", "HDMI 2", "power off". With Gemini on, you can also say things in your own words.</p>
+          </details>
+        </div>
+      </div>
+      <button id="closeSheet" class="primary">Close</button>
+      <details><summary>Voice commands</summary>
+        <p>"volume up (5)", "mute", "channel 7", "next channel", "home", "back", "menu", "up/down/left/right (3)", "ok", "play", "pause", "stop", "rewind", "fast forward", "open Netflix / YouTube / Prime / Disney", "search X on YouTube / Netflix", "HDMI 2", "input", "settings", "power off"</p>
+      </details>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<script src="voice-parser.js"></script>
+<script src="assistant.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -10,6 +10,7 @@ const express = require('express');
 const { WebSocketServer } = require('ws');
 const { AndroidRemote, RemoteKeyCode, RemoteDirection } = require('androidtv-remote');
 const { Bonjour } = require('bonjour-service');
+const { HidRelay } = require('../wifi-hid/relay');
 
 const PORT = Number(process.env.PORT || 8787);
 const USE_HTTPS = process.env.HTTPS === '1'; // needed for browser mic on a LAN address
@@ -112,6 +113,7 @@ function tlsOptions() {
 
 const server = USE_HTTPS ? https.createServer(tlsOptions(), app) : http.createServer(app);
 const wss = new WebSocketServer({ server, path: '/ws' });
+const hidRelay = new HidRelay();
 wss.on('connection', (ws) => {
   const s = new Session(ws);
   ws.on('message', async (raw) => {
@@ -123,9 +125,17 @@ wss.on('connection', (ws) => {
       case 'app': return s.app(m.link);
       case 'discover': return s.send({ type: 'discovered', tvs: await discover() });
       case 'disconnect': return s.close();
+      case 'hid:join':
+        try { hidRelay.join(ws, m.sessionId, m.role); ws.send(JSON.stringify({ type: 'hid:joined', sessionId: m.sessionId, role: m.role })); }
+        catch (e) { ws.send(JSON.stringify({ type: 'error', message: e.message })); }
+        return;
+      case 'hid:event':
+        try { hidRelay.route(ws, Buffer.from(JSON.stringify(m.event))); }
+        catch (e) { ws.send(JSON.stringify({ type: 'error', message: e.message })); }
+        return;
     }
   });
-  ws.on('close', () => s.close());
+  ws.on('close', () => { s.close(); hidRelay.leave(ws); });
 });
 
 server.listen(PORT, '0.0.0.0', () => {

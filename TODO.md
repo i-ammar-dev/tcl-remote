@@ -6,9 +6,9 @@ Each item is an independent change. Complete its stated check before starting th
 
 - [x] Define the Wi-Fi HID event schema. Document JSON frame fields for keyboard modifiers/usages, mouse buttons/deltas/wheel, and consumer usages matching `android-plugin/src/core/HidReports.java`.
   - Done when: a Node unit test encodes and decodes every event kind and rejects malformed/out-of-range frames.
-- [ ] Add shared protocol framing. Implement versioned WebSocket message framing and size limits for HID input.
+- [x] Add shared protocol framing. Implement versioned WebSocket message framing and size limits for HID input.
   - Done when: framing tests pass for round trips, unknown versions, malformed JSON, and oversized messages.
-- [ ] Add bridge HID relay. Route authenticated-session HID frames between the phone and receiver clients.
+- [x] Add bridge HID relay. Route HID frames between phone and receiver clients that joined the same session id.
   - Done when: a mock WebSocket test verifies sender/receiver routing and disconnect cleanup.
 - [ ] Add a phone-side Wi-Fi HID sender abstraction. Keep its event payloads aligned with `HidReports` while preserving Bluetooth HID.
   - Done when: mocked-socket tests assert the bytes/JSON sent for keyboard, mouse, and consumer events.

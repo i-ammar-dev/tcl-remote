@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server/server.js",
     "start:https": "HTTPS=1 node server/server.js",
-    "test": "node test-parser.js && node test-assistant.js && node test-wifi-hid-protocol.js && node test-wifi-hid-relay.js && node test-wifi-hid-sender.js && node test-windows-input-adapter.js && node test-ac-schema.js"
+    "test": "node test-parser.js && node test-assistant.js && node test-wifi-hid-protocol.js && node test-wifi-hid-relay.js && node test-wifi-hid-sender.js && node test-windows-input-adapter.js && node test-ubuntu-input-adapter.js && node test-ac-schema.js"
   },
   "author": "",
   "license": "MIT",

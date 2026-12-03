@@ -16,7 +16,7 @@ Each item is an independent change. Complete its stated check before starting th
   - Done when: adapter tests with a mock OS assert key down/up, mouse movement/buttons, and media usage mapping.
 - [ ] Package the Windows companion. Add launch, pairing/trust, and installer configuration.
   - Done when: packaging configuration validation passes and a Windows smoke test launches the tray app and connects to a local bridge.
-- [ ] Build Ubuntu companion input adapter. Reuse the protocol and isolate Linux input calls behind an injectable adapter.
+- [x] Build Ubuntu companion input adapter. Reuse the protocol and isolate Linux input calls behind an injectable adapter.
   - Done when: adapter tests with a mock OS assert key and mouse mappings.
 - [ ] Package the Ubuntu companion. Produce a `.deb` or AppImage and document `/dev/uinput` permissions/group setup.
   - Done when: package metadata validation passes and an Ubuntu smoke test starts the package and connects to a local bridge.

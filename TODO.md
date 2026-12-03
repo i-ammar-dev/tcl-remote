@@ -10,7 +10,7 @@ Each item is an independent change. Complete its stated check before starting th
   - Done when: framing tests pass for round trips, unknown versions, malformed JSON, and oversized messages.
 - [x] Add bridge HID relay. Route HID frames between phone and receiver clients that joined the same session id.
   - Done when: a mock WebSocket test verifies sender/receiver routing and disconnect cleanup.
-- [ ] Add a phone-side Wi-Fi HID sender abstraction. Keep its event payloads aligned with `HidReports` while preserving Bluetooth HID.
+- [x] Add a phone-side Wi-Fi HID sender abstraction. Keep its event payloads aligned with `HidReports` while preserving Bluetooth HID.
   - Done when: mocked-socket tests assert the bytes/JSON sent for keyboard, mouse, and consumer events.
 - [ ] Build Windows companion input adapter. Add the Windows receiver app and isolate OS input calls behind an injectable adapter.
   - Done when: adapter tests with a mock OS assert key down/up, mouse movement/buttons, and media usage mapping.

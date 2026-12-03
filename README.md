@@ -64,8 +64,9 @@ alternative for Chromecast/Cast-enabled TVs because the TV can receive a native 
 Cast receiver/app and does not provide the same generic browser-to-browser fallback.
 
 ## AC remote (early code data)
-AC brand selection, native `ConsumerIrManager` plugin, custom-code import, and on-screen controls are not implemented
-yet. `ac-codes/samsung.json` contains a Samsung ARH-700 community profile translated from the published LIRC timing
+AC brand selection, custom-code import, and on-screen controls are not implemented yet. A thin
+`android-plugin/.../AcRemotePlugin.java` prototype exposes `checkAvailable()` and `transmit()`, but it has not been
+compiled in Android Gradle or exercised on an IR blaster. `ac-codes/samsung.json` contains a Samsung ARH-700 community profile translated from the published LIRC timing
 configuration; it is labeled **community, untested** and is not claimed to work with Pakistan-market Samsung units.
 The source describes a window-type room AC and lists power, temperature, cool/heat, fan, sleep, and timer commands
 ([profile and LIRC-derived commands](https://manuals.plus/devices/irdb/remote/samsung-arh-700)). The other requested brands

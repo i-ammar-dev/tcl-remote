@@ -63,5 +63,16 @@ browser and OS; the screen permission dialog and video playback both need hands-
 alternative for Chromecast/Cast-enabled TVs because the TV can receive a native Cast session, but it needs a registered
 Cast receiver/app and does not provide the same generic browser-to-browser fallback.
 
+## AC remote (early code data)
+AC brand selection, native `ConsumerIrManager` plugin, custom-code import, and on-screen controls are not implemented
+yet. `ac-codes/samsung.json` contains a Samsung ARH-700 community profile translated from the published LIRC timing
+configuration; it is labeled **community, untested** and is not claimed to work with Pakistan-market Samsung units.
+The source describes a window-type room AC and lists power, temperature, cool/heat, fan, sleep, and timer commands
+([profile and LIRC-derived commands](https://manuals.plus/devices/irdb/remote/samsung-arh-700)). The other requested brands
+remain in `ac-codes/` with empty, unverified entries. The IRDB record format stores protocol/device/function identifiers
+([IRDB example](https://github.com/probonopd/irdb/blob/master/codes/Samsung/Air%20Conditioner/1%2C8.csv)); those IDs alone
+are not raw transmit timings, so they have not been fabricated into consumer-IR pulses. Code import and transmission
+still need implementation and a real IR blaster/AC hands-on test.
+
 ## AI assistant
 `public/assistant.js`: Gemini turns free speech/typing into validated actions; YouTube Data API picks the Nth real result (skips Shorts, sponsored, upcoming). Keys are entered in Settings > AI. Tests: `npm test`.

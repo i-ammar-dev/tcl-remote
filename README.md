@@ -36,5 +36,18 @@ Plugin tests (JDK only): `sh android-plugin/run-tests.sh`
 `android-plugin/.../BtHidPlugin.java` makes the phone a Bluetooth keyboard, mouse and media remote for Windows, Linux,
 Android tablets and Android TV. Report formats are in `android-plugin/src/core/HidReports.java` and tested with `sh android-plugin/run-tests.sh`.
 
+## Wi-Fi keyboard & mouse (work in progress)
+The bridge now relays versioned HID JSON frames between clients that join the same session id. The browser-side sender
+and mock-tested Windows/Linux input adapters are in `wifi-hid/` and `companion/`. This does not yet ship a complete
+companion receiver, installer, or Keyboard & Mouse UI toggle. The bridge has no authentication; use only on a trusted
+home network and treat the session id as a routing code, not as a security boundary.
+
+Android TV Wi-Fi injection needs hands-on validation. Android's Accessibility Service API supports user-enabled
+gestures and global actions, but it is not a general keyboard/mouse HID sink. Wireless ADB on Android TV requires
+Developer Options, explicit pairing/authorization and a debugging connection; an ordinary companion app cannot
+silently acquire the ADB shell. This route is fragile for a consumer companion, so Bluetooth HID remains the practical
+Android TV option. See the [Android ADB documentation](https://developer.android.com/tools/adb) and
+[AccessibilityService API](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService).
+
 ## AI assistant
 `public/assistant.js`: Gemini turns free speech/typing into validated actions; YouTube Data API picks the Nth real result (skips Shorts, sponsored, upcoming). Keys are entered in Settings > AI. Tests: `npm test`.

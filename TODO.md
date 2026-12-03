@@ -33,7 +33,7 @@ Each item is an independent change. Complete its stated check before starting th
 
 - [x] Define mirror signaling messages over the bridge WebSocket. Specify offer, answer, ICE candidate, session id, and close messages.
   - Done when: protocol tests round-trip all message types and reject invalid session/message fields.
-- [ ] Add bridge signaling relay. Forward signaling only between peers in the same session and serve `/mirror-receiver.html`.
+- [x] Add bridge signaling relay. Forward signaling only between peers in the same session and serve `/mirror-receiver.html`.
   - Done when: mock-socket tests verify peer isolation and static route tests return the receiver page.
 - [ ] Add browser mirror receiver page. Render an incoming WebRTC video track and show clear connection/error states.
   - Done when: browser-side unit tests cover signaling-state transitions; actual browser media playback remains a hands-on check.

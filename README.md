@@ -49,5 +49,19 @@ silently acquire the ADB shell. This route is fragile for a consumer companion, 
 Android TV option. See the [Android ADB documentation](https://developer.android.com/tools/adb) and
 [AccessibilityService API](https://developer.android.com/reference/android/accessibilityservice/AccessibilityService).
 
+## Screen mirroring (early browser path)
+The bridge serves `/mirror-sender.html` and `/mirror-receiver.html`. The sender uses the browser's `getDisplayMedia`
+permission prompt and the bridge WebSocket for WebRTC offer/answer/ICE signaling. Open the receiver first, enter a
+shared session id, then use the displayed receiver id on the sender. Use an HTTPS bridge on phones for secure-context
+screen capture. The desktop companions do not yet render this stream inside their own windows, and Android MediaProjection
+capture is not implemented.
+
+Mirroring uses a direct WebRTC peer connection with STUN discovery and no TURN relay. It can fail across restrictive
+NATs, guest Wi-Fi client isolation, VPNs, or firewalls. Latency depends on the phone, receiver, encoding and local Wi-Fi;
+no latency or device compatibility has been measured yet. Browser capture support and protected-content capture vary by
+browser and OS; the screen permission dialog and video playback both need hands-on checks. Google Cast is a reasonable
+alternative for Chromecast/Cast-enabled TVs because the TV can receive a native Cast session, but it needs a registered
+Cast receiver/app and does not provide the same generic browser-to-browser fallback.
+
 ## AI assistant
 `public/assistant.js`: Gemini turns free speech/typing into validated actions; YouTube Data API picks the Nth real result (skips Shorts, sponsored, upcoming). Keys are entered in Settings > AI. Tests: `npm test`.

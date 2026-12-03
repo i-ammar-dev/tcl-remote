@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TV Remote · Mirror sender</title>
+<style>
+body{margin:0;background:#10141b;color:#eef2f8;font:16px system-ui,sans-serif;display:grid;min-height:100vh;place-items:center}.wrap{width:min(92vw,720px)}h1{font-size:1.3rem}input,button{font:inherit;padding:.7rem;border-radius:.6rem;border:1px solid #394352;background:#19212d;color:inherit}button{cursor:pointer;background:#8de0c0;color:#09251a;font-weight:700}.row{display:flex;gap:.5rem;flex-wrap:wrap;margin:.6rem 0}.row input{flex:1;min-width:12rem}.hint{color:#aab5c4}#status{min-height:1.5rem}code{overflow-wrap:anywhere}
+</style>
+</head>
+<body><main class="wrap">
+<h1>Share this screen</h1>
+<p class="hint">Open <code>/mirror-receiver.html</code> on the receiving browser first. Paste the receiver id there and use the same session id on both devices. Screen sharing requires a secure context and browser support for <code>getDisplayMedia</code>.</p>
+<label>Shared session id<input id="session" minlength="8" maxlength="64" autocomplete="off"></label>
+<label>Receiver id<input id="target" autocomplete="off" placeholder="recv_…"></label>
+<div class="row"><button id="start">Choose screen to share</button><button id="stop" disabled>Stop sharing</button></div>
+<p id="status">Not connected</p><p>Sender id: <code id="peer">—</code></p>
+<script>
+(() => {
+  const $=(id)=>document.getElementById(id); let ws,pc,stream,peerId,queued=[];
+  const say=(s)=>{$('status').textContent=s;};
+  const randomId=()=> 'send_' + crypto.randomUUID().replaceAll('-','').slice(0,16);
+  const signal=(targetPeerId,s)=>{if(ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify({type:'mirror:signal',targetPeerId,signal:s}));};
+  async function start(){
+    if(!navigator.mediaDevices?.getDisplayMedia)return say('This browser does not support screen capture.');
+    const sessionId=$('session').value.trim(), targetPeerId=$('target').value.trim();
+    if(!/^[A-Za-z0-9_-]{8,64}$/.test(sessionId)||!targetPeerId)return say('Enter a valid session id and receiver id.');
+    try{stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});}catch(e){return say('Screen capture was not granted: '+e.message);}
+    peerId=randomId();$('peer').textContent=peerId;$('start').disabled=true;$('stop').disabled=false;
+    ws=new WebSocket(`${location.protocol==='https:'?'wss:':'ws:'}//${location.host}/ws`);
+    ws.onopen=()=>{ws.send(JSON.stringify({type:'mirror:join',sessionId,peerId,role:'sender'}));negotiate(targetPeerId).catch(e=>say('WebRTC error: '+e.message));};
+    ws.onmessage=async(ev)=>{let m;try{m=JSON.parse(ev.data);}catch{return;}if(m.type==='error'){say(m.message);return;}if(m.type!=='mirror:signal')return;
+      try{const s=m.signal;if(s.type==='answer'&&pc){await pc.setRemoteDescription(s.sdp);for(const c of queued)await pc.addIceCandidate(c);queued=[];say('Connected; mirroring screen.');}else if(s.type==='candidate'&&s.candidate&&pc){if(pc.remoteDescription)await pc.addIceCandidate(s.candidate);else queued.push(s.candidate);}else if(s.type==='close')stop();}catch(e){say('WebRTC error: '+e.message);}
+    };
+    ws.onerror=()=>say('Could not connect to bridge');ws.onclose=()=>say('Bridge disconnected');
+  }
+  async function negotiate(targetPeerId){
+    queued=[];pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+    pc.onicecandidate=(ev)=>{if(ev.candidate)signal(targetPeerId,{type:'candidate',candidate:ev.candidate.toJSON()});};
+    stream.getTracks().forEach((track)=>{track.onended=stop;pc.addTrack(track,stream);});
+    const offer=await pc.createOffer();await pc.setLocalDescription(offer);signal(targetPeerId,{type:'offer',sdp:pc.localDescription.toJSON()});say('Waiting for receiver…');
+  }
+  function stop(){if(ws?.readyState===WebSocket.OPEN)signal($('target').value.trim(),{type:'close'});pc?.close();pc=null;stream?.getTracks().forEach(t=>t.stop());stream=null;ws?.close();ws=null;queued=[];$('start').disabled=false;$('stop').disabled=true;say('Sharing stopped.');}
+  $('start').onclick=()=>start().catch(e=>say(e.message));$('stop').onclick=stop;
+})();
+</script>
+</main></body></html>

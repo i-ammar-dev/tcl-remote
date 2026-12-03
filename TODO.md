@@ -79,7 +79,7 @@ Each item is an independent change. Complete its stated check before starting th
 
 ## Release and publishing
 
-- [ ] Review secret/build exclusions for `tcl-remote` and companion outputs.
+- [x] Review secret/build exclusions for `tcl-remote` and companion outputs.
   - Done when: ignore-file tests/checks confirm `data/certs.json`, `node_modules`, build outputs, and API keys are excluded.
 - [ ] Initialize and commit `tcl-remote` work in bisectable chunks.
   - Done when: `git log` shows one passing-check commit per completed TODO chunk and `git status` is clean.

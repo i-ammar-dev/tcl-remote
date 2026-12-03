@@ -12,7 +12,7 @@ Each item is an independent change. Complete its stated check before starting th
   - Done when: a mock WebSocket test verifies sender/receiver routing and disconnect cleanup.
 - [x] Add a phone-side Wi-Fi HID sender abstraction. Keep its event payloads aligned with `HidReports` while preserving Bluetooth HID.
   - Done when: mocked-socket tests assert the bytes/JSON sent for keyboard, mouse, and consumer events.
-- [ ] Build Windows companion input adapter. Add the Windows receiver app and isolate OS input calls behind an injectable adapter.
+- [x] Build Windows companion input adapter. Translate the shared keyboard, mouse, and consumer events into injectable OS calls.
   - Done when: adapter tests with a mock OS assert key down/up, mouse movement/buttons, and media usage mapping.
 - [ ] Package the Windows companion. Add launch, pairing/trust, and installer configuration.
   - Done when: packaging configuration validation passes and a Windows smoke test launches the tray app and connects to a local bridge.
